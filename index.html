@@ -1,101 +1,234 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Catatan</title>
 <style>
-body{font-family:system-ui,sans-serif;margin:0;padding:24px;background:#f6f6f6;color:#222}
-.k{max-width:420px;margin:0 auto 16px;background:#fff;border-radius:16px;padding:20px;box-shadow:0 1px 6px #0002}
-button{width:100%;padding:12px;margin-top:8px;font-size:15px;border:0;border-radius:12px;color:#fff}
-.m{background:#c62828}.a{background:#1b7f4b}.n{background:#555}
-input{width:100%;box-sizing:border-box;padding:10px;font-size:14px;margin-top:6px}
-.s{font-size:22px;font-weight:700;margin:8px 0}
-small{color:#666}ul{padding-left:0;list-style:none;margin:6px 0}
-li{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #eee}
-li button{width:auto;padding:4px 10px;margin:0;font-size:12px}
-h2{font-size:14px;margin:0 0 4px;color:#444}
+:root{--bg:#f3f5f4;--kartu:#fff;--teks:#1d2421;--abu:#66706b;--garis:#e6ebe8;--hijau:#1b7f4b;--merah:#c62828;--netral:#4a524e;--bayang:0 1px 8px #0002}
+@media (prefers-color-scheme:dark){:root{--bg:#101311;--kartu:#1b1f1c;--teks:#eaeeea;--abu:#a3aaa5;--garis:#2c322e;--hijau:#2f9d66;--merah:#d9534f;--netral:#5b645f;--bayang:0 1px 8px #0008}}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:20px;background:var(--bg);color:var(--teks)}
+h1{font-size:20px;margin:0 auto 16px;max-width:1100px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;max-width:1100px;margin:0 auto;align-items:start}
+.k{background:var(--kartu);border-radius:16px;padding:18px;box-shadow:var(--bayang)}
+@media (max-width:640px){body{padding:12px}.grid{grid-template-columns:1fr}}
+h2{font-size:13px;margin:0 0 8px;color:var(--abu);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+small,.ket{color:var(--abu);font-size:12px}
+.lencana{display:inline-block;font-size:24px;font-weight:800;padding:6px 16px;border-radius:12px;margin:4px 0 10px;background:var(--garis)}
+.lencana.aktif{background:#1b7f4b22;color:var(--hijau)}.lencana.mati{background:#c6282822;color:var(--merah)}
+button{font:inherit;font-size:14px;padding:11px 14px;border:0;border-radius:12px;color:#fff;cursor:pointer;transition:transform .12s,opacity .2s}
+button:active{transform:scale(.96)}button:disabled{opacity:.5;cursor:wait}
+.m{background:var(--merah)}.a{background:var(--hijau)}.n{background:var(--netral)}
+.baris{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.penuh{width:100%;margin-top:8px}
+input{width:100%;padding:11px;font:inherit;font-size:14px;border:1px solid var(--garis);border-radius:10px;background:transparent;color:var(--teks);margin-top:6px}
+input:focus{outline:2px solid var(--hijau);outline-offset:0}
+ul{padding:0;margin:8px 0;list-style:none}
+li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--garis)}
+li:last-child{border-bottom:0}
+li span{overflow:hidden;text-overflow:ellipsis;word-break:break-word}
+li button{padding:5px 12px;font-size:12px;flex:none}
+.kosong{color:var(--abu);font-size:13px;padding:6px 0}
+.tag{font-size:11px;margin-left:6px;padding:2px 8px;border-radius:8px;background:#c6282822;color:var(--merah)}
+#pesan{position:sticky;bottom:12px;max-width:1100px;margin:16px auto 0;padding:12px 16px;border-radius:12px;font-size:14px;display:none;box-shadow:var(--bayang)}
+#pesan.ok{display:block;background:var(--hijau);color:#fff}#pesan.err{display:block;background:var(--merah);color:#fff}#pesan.info{display:block;background:var(--netral);color:#fff}
+.tokbaris{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
+.tokbaris button{margin-top:0}
 </style></head><body>
+<h1>Catatan umum</h1>
+<div class="grid">
 
-<div class="k">
-<small>Status semua perangkat</small><div class="s" id="st">memuat...</div>
-<small>Nama akun yang dimatikan</small><ul id="daftar"></ul>
+<section class="k">
+<h2>Status semua perangkat</h2>
+<div class="lencana" id="st">memuat…</div>
+<div><small>Akun yang dimatikan</small><div id="daftar"></div></div>
+<div class="baris">
 <button class="m" id="matiAll">Matikan semua</button>
 <button class="a" id="aktifAll">Nyalakan semua</button>
-<p><small>Nama akun (sama persis dengan nama akun di aplikasi)</small></p>
-<input id="nm" list="rosterList" placeholder="Nama akun">
+</div>
+</section>
+
+<section class="k">
+<h2>Kontrol per akun</h2>
+<small>Nama sama persis dengan nama akun di aplikasi.</small>
+<input id="nm" list="rosterList" placeholder="Nama akun" autocomplete="off">
 <datalist id="rosterList"></datalist>
-<button class="m" id="matiNm">Matikan akun ini</button>
-<button class="n" id="aktifNm">Nyalakan akun ini</button>
+<div class="baris">
+<button class="m" id="matiNm">Matikan akun</button>
+<button class="a" id="aktifNm">Nyalakan akun</button>
 </div>
+</section>
 
-<div class="k">
-<h2>Daftar pengguna (catatan pribadi, tidak dibaca aplikasi)</h2>
-<small>Diisi manual — bukan isian otomatis, supaya tidak perlu token tulis ditanam di aplikasi.</small>
+<section class="k">
+<h2>Daftar pengguna</h2>
+<small>Catatan pribadi, tidak dibaca aplikasi. Isi manual.</small>
 <ul id="roster"></ul>
-<input id="rnm" placeholder="Nama akun baru">
-<button class="n" id="rTambah">Tambah ke daftar</button>
-</div>
+<input id="rnm" placeholder="Nama akun baru" autocomplete="off">
+<button class="n penuh" id="rTambah">Tambah ke daftar</button>
+</section>
 
-<div class="k">
-<small>Token GitHub (akses repo ini, Contents: Read and write). Disimpan di browser ini saja.</small>
-<input id="tk" type="password" placeholder="github_pat_...">
-<div id="pesan"></div>
+<section class="k">
+<h2>Token GitHub</h2>
+<small>Fine-grained token untuk repo ini dengan izin Contents: Read and write. Disimpan di browser ini saja.</small>
+<div class="tokbaris">
+<input id="tk" type="password" placeholder="github_pat_…" autocomplete="off">
+<button class="n" id="lihat" type="button">Lihat</button>
 </div>
+<div class="baris">
+<button class="a" id="uji">Uji token</button>
+<button class="n" id="hapusTk">Hapus token</button>
+</div>
+</section>
+
+</div>
+<div id="pesan" role="status" aria-live="polite"></div>
 
 <script>
 const R="Azizi07/catatan-umum",API=f=>`https://api.github.com/repos/${R}/contents/${f}`;
+const RAW=f=>`https://raw.githubusercontent.com/${R}/main/${f}`;
 const $=i=>document.getElementById(i);
-$("tk").value=localStorage.getItem("tk")||"";
+const simpan=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const ambil=k=>{try{return localStorage.getItem(k)||""}catch(e){return ""}};
+$("tk").value=ambil("tk");
 
-let shaStatus="",isi=[],shaRoster="",roster=[];
+let isi=[],roster=[],sibuk=false,timerPesan=0;
 
-function tampilStatus(){
-  $("st").textContent=(isi[0]||"?").toUpperCase();
-  $("daftar").innerHTML="";
-  isi.slice(1).forEach(n=>{const li=document.createElement("li");li.textContent=n;$("daftar").appendChild(li)});
+function pesan(teks,jenis="info",ms=6000){
+  const p=$("pesan");p.textContent=teks;p.className=jenis;
+  clearTimeout(timerPesan);if(ms) timerPesan=setTimeout(()=>{p.className=""},ms);
 }
-function tampilRoster(){
-  $("roster").innerHTML="";
-  $("rosterList").innerHTML="";
+function kunci(b){sibuk=b;document.querySelectorAll("button").forEach(x=>x.disabled=b&&x.id!=="lihat")}
+
+const dekode=b64=>{const bin=atob(b64.replace(/\s/g,""));return new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0)))};
+const enkode=t=>{const by=new TextEncoder().encode(t);let s="";by.forEach(c=>s+=String.fromCharCode(c));return btoa(s)};
+const barisDari=t=>t.split("\n").map(s=>s.trim()).filter(Boolean);
+const token=()=>$("tk").value.trim();
+function kepala(tulis){
+  const h={Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"};
+  const t=token();if(t) h.Authorization="Bearer "+t;
+  if(tulis) h["Content-Type"]="application/json";
+  return h;
+}
+async function pesanGalat(r){
+  let d="";try{d=(await r.json()).message||""}catch(e){}
+  if(r.status===401) return "Token salah atau kedaluwarsa (401). Buat token baru lalu tempel di kolom token.";
+  if(r.status===403&&/rate limit/i.test(d)) return "Batas permintaan GitHub tercapai (403). Isi token supaya batasnya lebih besar, atau tunggu sebentar.";
+  if(r.status===403) return "Token tidak punya izin (403). Pastikan izin Contents = Read and write. "+d;
+  if(r.status===404) return "Berkas atau repo tidak ditemukan (404). Bila repo publik, kemungkinan token tidak diberi akses ke "+R+". "+d;
+  if(r.status===409||r.status===422) return "Berkas sedang berubah di tempat lain ("+r.status+"). "+d;
+  return "Gagal ("+r.status+"). "+d;
+}
+
+/** Baca berkas terbaru. Jalur utama API (dapat sha); bila gagal jatuh ke raw (tanpa sha, hanya untuk tampilan). */
+async function bacaBerkas(nama,wajibSha){
+  try{
+    const r=await fetch(API(nama)+"?ref=main&t="+Date.now(),{headers:kepala(false),cache:"no-store"});
+    if(r.status===404) return {sha:null,baris:[]};
+    if(r.ok){const j=await r.json();return {sha:j.sha,baris:barisDari(dekode(j.content||""))}}
+    if(wajibSha) throw new Error(await pesanGalat(r));
+  }catch(e){if(wajibSha) throw e}
+  const r2=await fetch(RAW(nama)+"?t="+Date.now(),{cache:"no-store"});
+  if(r2.status===404) return {sha:null,baris:[]};
+  if(!r2.ok) throw new Error("Tidak bisa membaca "+nama+" ("+r2.status+")");
+  return {sha:null,baris:barisDari(await r2.text())};
+}
+
+function gambar(){
+  const g=(isi[0]||"").toLowerCase();
+  const st=$("st");st.textContent=g?g.toUpperCase():"TIDAK TERBACA";st.className="lencana "+(g==="aktif"||g==="mati"?g:"");
+  const mati=isi.slice(1);
+  const wadah=$("daftar");wadah.innerHTML="";
+  if(!mati.length){const d=document.createElement("div");d.className="kosong";d.textContent="Tidak ada.";wadah.appendChild(d)}
+  else{
+    const el=document.createElement("ul");
+    mati.forEach(n=>{
+      const li=document.createElement("li");const sp=document.createElement("span");sp.textContent=n;
+      const b=document.createElement("button");b.className="a";b.textContent="Nyalakan";
+      b.onclick=()=>ubahStatus(l=>[l[0]||"aktif",...l.slice(1).filter(x=>x.toLowerCase()!==n.toLowerCase())],"aktif: "+n);
+      li.append(sp,b);el.appendChild(li);
+    });
+    wadah.appendChild(el);
+  }
+  const ul2=$("roster");ul2.innerHTML="";$("rosterList").innerHTML="";
+  if(!roster.length){const li=document.createElement("li");li.className="kosong";li.textContent="Belum ada pengguna.";ul2.appendChild(li)}
   roster.forEach(n=>{
-    const li=document.createElement("li");
-    const sp=document.createElement("span");sp.textContent=n;
-    const b=document.createElement("button");b.textContent="Hapus";b.className="n";
-    b.onclick=()=>simpanRoster(roster.filter(x=>x!==n),"hapus dari daftar: "+n);
-    li.append(sp,b);$("roster").appendChild(li);
+    const li=document.createElement("li");const sp=document.createElement("span");sp.textContent=n;
+    if(mati.some(x=>x.toLowerCase()===n.toLowerCase())){const t=document.createElement("span");t.className="tag";t.textContent="mati";sp.appendChild(t)}
+    sp.style.cursor="pointer";sp.onclick=()=>{$("nm").value=n;$("nm").focus()};
+    const b=document.createElement("button");b.className="n";b.textContent="Hapus";
+    b.onclick=()=>ubahBerkas("pengguna.txt",l=>l.filter(x=>x!==n),"hapus dari daftar: "+n);
+    li.append(sp,b);ul2.appendChild(li);
     const o=document.createElement("option");o.value=n;$("rosterList").appendChild(o);
   });
 }
-async function bacaBerkas(nama){
-  const r=await fetch(API(nama)+"?t="+Date.now(),{headers:{Accept:"application/vnd.github+json"}});
-  if(r.status===404) return {sha:null,baris:[]};
-  const j=await r.json();
-  return {sha:j.sha, baris:atob(j.content.replace(/\n/g,"")).split("\n").map(s=>s.trim()).filter(Boolean)};
-}
-async function baca(){
-  try{const a=await bacaBerkas("status.txt");shaStatus=a.sha;isi=a.baris;tampilStatus();}
-  catch(e){$("st").textContent="tidak terbaca"}
-  try{const b=await bacaBerkas("pengguna.txt");shaRoster=b.sha;roster=b.baris;tampilRoster();}catch(e){}
-}
-async function tulis(nama,shaLama,teksArr,pesan){
-  const t=$("tk").value.trim();if(!t){$("pesan").textContent="Isi token dulu.";return false}
-  localStorage.setItem("tk",t);$("pesan").textContent="Mengirim...";
-  const body={message:pesan,content:btoa(unescape(encodeURIComponent(teksArr.join("\n")+"\n")))};
-  if(shaLama) body.sha=shaLama;
-  const r=await fetch(API(nama),{method:"PUT",headers:{Authorization:"Bearer "+t,Accept:"application/vnd.github+json"},body:JSON.stringify(body)});
-  $("pesan").textContent=r.ok?"Berhasil.":"Gagal ("+r.status+"). Periksa token.";
-  return r.ok;
-}
-async function simpanStatus(baru,pesan){ if(await tulis("status.txt",shaStatus,baru,pesan)) await baca(); }
-async function simpanRoster(baru,pesan){ if(await tulis("pengguna.txt",shaRoster,baru,pesan)) await baca(); }
 
-$("matiAll").onclick=()=>simpanStatus(["mati", ...isi.slice(1)],"semua mati");
-$("aktifAll").onclick=()=>simpanStatus(["aktif", ...isi.slice(1)],"semua aktif");
-$("matiNm").onclick=()=>{const n=$("nm").value.trim();if(!n)return;const base=isi.length?isi:["aktif"];
-  if(!base.slice(1).some(x=>x.toLowerCase()===n.toLowerCase())) base.push(n);simpanStatus(base,"mati: "+n)};
-$("aktifNm").onclick=()=>{const n=$("nm").value.trim().toLowerCase();const base=isi.length?isi:["aktif"];
-  simpanStatus([base[0],...base.slice(1).filter(x=>x.toLowerCase()!==n)],"aktif: "+n)};
+async function muat(senyap){
+  try{
+    const a=await bacaBerkas("status.txt");isi=a.baris;
+    const b=await bacaBerkas("pengguna.txt");roster=b.baris;
+    gambar();
+  }catch(e){
+    $("st").textContent="TIDAK TERBACA";$("st").className="lencana";
+    if(!senyap) pesan(e.message||"Tidak bisa membaca data.","err",0);
+  }
+}
+
+/**
+ * Ubah satu berkas dengan aman: selalu baca versi terbaru (beserta sha) tepat sebelum menulis, hitung isi baru dari
+ * versi itu, lalu tulis. Bila GitHub menjawab 409/422 (berkas baru saja berubah), ulangi dengan data terbaru.
+ */
+async function ubahBerkas(nama,fn,ringkas){
+  if(sibuk) return;
+  if(!token()){pesan("Isi token dulu.","err");$("tk").focus();return}
+  simpan("tk",token());kunci(true);pesan("Mengirim…","info",0);
+  try{
+    for(let coba=0;coba<4;coba++){
+      const cur=await bacaBerkas(nama,true);
+      const baru=fn(cur.baris.slice());
+      if(JSON.stringify(baru)===JSON.stringify(cur.baris)){
+        if(nama==="status.txt") isi=cur.baris;else roster=cur.baris;
+        gambar();pesan("Tidak ada perubahan (sudah sesuai).","ok");return;
+      }
+      const body={message:ringkas,content:enkode(baru.join("\n")+"\n"),branch:"main"};
+      if(cur.sha) body.sha=cur.sha;
+      const r=await fetch(API(nama),{method:"PUT",headers:kepala(true),body:JSON.stringify(body)});
+      if(r.ok){
+        if(nama==="status.txt") isi=baru;else roster=baru;
+        gambar();pesan("Berhasil: "+ringkas,"ok");return;
+      }
+      if((r.status===409||r.status===422)&&coba<3){await new Promise(s=>setTimeout(s,700*(coba+1)));continue}
+      pesan(await pesanGalat(r),"err",0);return;
+    }
+  }catch(e){pesan(e.message||"Tidak bisa terhubung ke GitHub.","err",0)}
+  finally{kunci(false)}
+}
+const ubahStatus=(fn,ringkas)=>ubahBerkas("status.txt",l=>{const b=l.length?l:["aktif"];return fn(b)},ringkas);
+
+$("matiAll").onclick=()=>ubahStatus(l=>["mati",...l.slice(1)],"semua mati");
+$("aktifAll").onclick=()=>ubahStatus(l=>["aktif",...l.slice(1)],"semua aktif");
+$("matiNm").onclick=()=>{const n=$("nm").value.trim();if(!n){pesan("Isi nama akun dulu.","err");return}
+  ubahStatus(l=>l.some((x,i)=>i>0&&x.toLowerCase()===n.toLowerCase())?l:[...l,n],"mati: "+n)};
+$("aktifNm").onclick=()=>{const n=$("nm").value.trim().toLowerCase();if(!n){pesan("Isi nama akun dulu.","err");return}
+  ubahStatus(l=>[l[0],...l.slice(1).filter(x=>x.toLowerCase()!==n)],"aktif: "+n)};
 $("rTambah").onclick=()=>{const n=$("rnm").value.trim();if(!n)return;
-  if(!roster.some(x=>x.toLowerCase()===n.toLowerCase())) simpanRoster([...roster,n],"tambah pengguna: "+n);
-  $("rnm").value="";};
+  ubahBerkas("pengguna.txt",l=>l.some(x=>x.toLowerCase()===n.toLowerCase())?l:[...l,n],"tambah pengguna: "+n).then(()=>{$("rnm").value=""})};
+$("rnm").addEventListener("keydown",e=>{if(e.key==="Enter")$("rTambah").click()});
+$("nm").addEventListener("keydown",e=>{if(e.key==="Enter")$("matiNm").click()});
 
-baca();
+$("lihat").onclick=()=>{const t=$("tk");t.type=t.type==="password"?"text":"password";$("lihat").textContent=t.type==="password"?"Lihat":"Sembunyi"};
+$("hapusTk").onclick=()=>{$("tk").value="";simpan("tk","");pesan("Token dihapus dari browser ini.","info")};
+$("uji").onclick=async()=>{
+  const t=token();if(!t){pesan("Isi token dulu.","err");return}
+  kunci(true);pesan("Menguji token…","info",0);
+  try{
+    const r=await fetch("https://api.github.com/repos/"+R,{headers:kepala(false),cache:"no-store"});
+    if(!r.ok){pesan(await pesanGalat(r),"err",0);return}
+    const j=await r.json();
+    if(j.permissions&&!j.permissions.push) pesan("Token terbaca tetapi TIDAK punya izin tulis. Ubah izin Contents menjadi Read and write.","err",0);
+    else{simpan("tk",t);pesan("Token valid dan boleh menulis ke repo ini.","ok")}
+  }catch(e){pesan("Tidak bisa terhubung ke GitHub.","err",0)}
+  finally{kunci(false)}
+};
+
+muat();
 </script></body></html>
